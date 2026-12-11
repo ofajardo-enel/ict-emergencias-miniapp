@@ -2,6 +2,7 @@
 
 (() => {
   const MAXIMO_BYTES = 4096;
+  const parametros = new URLSearchParams(window.location.search);
   const formulario = document.querySelector("#formulario");
   const catalogo = leerCatalogo();
   const ESPERA_CIERRE_MS = 8000;
@@ -15,10 +16,24 @@
   const detalleEstado = document.querySelector("#grupo-estado-detalle");
   const fechaSolucion = document.querySelector("#hora_solucion");
   const solucionPendiente = document.querySelector("#hora-solucion-pendiente");
+  const CLAVE_BORRADOR = "ict-incidente-borrador";
+  const VIGENCIA_BORRADOR_MS = 24 * 60 * 60 * 1000;
+  const MAXIMO_CLOUD_STORAGE = 4096;
+  const nubeDisponible = Boolean(webApp?.CloudStorage && webApp.isVersionAtLeast?.("6.9"));
+  const patronId = leerPatronId();
+
+  function leerPatronId() {
+    try {
+      const valor = parametros.get("patron_id");
+      return valor ? new RegExp(`^(?:${valor})$`) : null;
+    } catch {
+      return null;
+    }
+  }
 
   function leerCatalogo() {
     try {
-      const valor = new URLSearchParams(window.location.search).get("catalogo");
+      const valor = parametros.get("catalogo");
       const datos = valor ? JSON.parse(valor) : null;
       if (!datos || typeof datos !== "object" || Array.isArray(datos)) return null;
       return datos;
@@ -109,8 +124,126 @@
     return new TextEncoder().encode(texto).length;
   }
 
+  function elementosBorrador() {
+    return [...formulario.querySelectorAll("[data-clave]"), document.querySelector("#estado_detalle")];
+  }
+
+  function leerFormulario() {
+    const valores = {};
+    for (const elemento of elementosBorrador()) valores[elemento.id] = elemento.value;
+    valores.pendiente = solucionPendiente.checked;
+    return valores;
+  }
+
+  function aplicarPendiente() {
+    fechaSolucion.disabled = solucionPendiente.checked;
+    fechaSolucion.required = !solucionPendiente.checked;
+    if (solucionPendiente.checked) fechaSolucion.value = "";
+  }
+
+  function restaurarFormulario(valores) {
+    for (const elemento of elementosBorrador()) {
+      if (typeof valores[elemento.id] === "string") elemento.value = valores[elemento.id];
+    }
+    solucionPendiente.checked = valores.pendiente === true;
+    aplicarPendiente();
+    actualizarCondicionales();
+  }
+
+  function guardarBorrador() {
+    const texto = JSON.stringify({ guardado: Date.now(), valores: leerFormulario() });
+    try {
+      window.localStorage.setItem(CLAVE_BORRADOR, texto);
+    } catch {
+      // Sin almacenamiento local se intenta solo con el de Telegram.
+    }
+    if (nubeDisponible && texto.length <= MAXIMO_CLOUD_STORAGE) {
+      try {
+        webApp.CloudStorage.setItem(CLAVE_BORRADOR, texto);
+      } catch {
+        // El borrador es una ayuda: si falla, el envío continúa.
+      }
+    }
+  }
+
+  function descartarBorrador() {
+    try {
+      window.localStorage.removeItem(CLAVE_BORRADOR);
+    } catch {
+      // Nada que limpiar.
+    }
+    if (nubeDisponible) {
+      try {
+        webApp.CloudStorage.removeItem(CLAVE_BORRADOR);
+      } catch {
+        // Nada que limpiar.
+      }
+    }
+  }
+
+  function interpretarBorrador(texto) {
+    try {
+      const borrador = texto ? JSON.parse(texto) : null;
+      if (!borrador || typeof borrador.valores !== "object" || borrador.valores === null) return null;
+      if (Date.now() - Number(borrador.guardado) > VIGENCIA_BORRADOR_MS) return null;
+      return borrador.valores;
+    } catch {
+      return null;
+    }
+  }
+
+  function leerBorradorNube() {
+    return new Promise((resolver) => {
+      if (!nubeDisponible) {
+        resolver(null);
+        return;
+      }
+      try {
+        webApp.CloudStorage.getItem(CLAVE_BORRADOR, (error, valor) => resolver(error ? null : valor));
+      } catch {
+        resolver(null);
+      }
+    });
+  }
+
+  async function recuperarBorrador() {
+    if (parametros.get("reintentar") !== "1") {
+      // Un registro nuevo siempre empieza en blanco.
+      descartarBorrador();
+      return;
+    }
+    let texto = null;
+    try {
+      texto = window.localStorage.getItem(CLAVE_BORRADOR);
+    } catch {
+      texto = null;
+    }
+    const valores = interpretarBorrador(texto) ?? interpretarBorrador(await leerBorradorNube());
+    if (!valores) return;
+    restaurarFormulario(valores);
+    mostrarMensaje("Recuperamos los datos que escribiste. Corrige el campo indicado por el bot y vuelve a enviar.");
+  }
+
+  function marcarError(elemento, texto) {
+    elemento.setCustomValidity(texto);
+    elemento.reportValidity();
+    elemento.focus();
+    mostrarMensaje(texto);
+    elemento.addEventListener("input", () => elemento.setCustomValidity(""), { once: true });
+    return false;
+  }
+
   function validarAntesDeEnviar() {
     if (!formulario.reportValidity()) return false;
+    const nroIncidente = document.querySelector("#nro_incidente");
+    nroIncidente.value = nroIncidente.value.trim().toUpperCase();
+    if (patronId && !patronId.test(nroIncidente.value)) {
+      return marcarError(nroIncidente, "El Nro. Incidente debe tener el formato INC seguido de 12 dígitos.");
+    }
+    const inicio = document.querySelector("#hora_inicio").value;
+    if (!solucionPendiente.checked && fechaSolucion.value && inicio && fechaSolucion.value < inicio) {
+      return marcarError(fechaSolucion, "La Hora Solución no puede ser anterior a la Hora Inicio.");
+    }
     const warroom = document.querySelector("#link_warroom").value.trim();
     if (normalizar(warroom) !== "no" && !/^https:\/\/[^ ]+/i.test(warroom)) {
       mostrarMensaje("El Link de Warroom debe ser una URL https:// válida o «No».");
@@ -129,13 +262,10 @@
     configurarCampos();
     actualizarCondicionales();
     campoRca.addEventListener("change", actualizarCondicionales);
-    solucionPendiente.addEventListener("change", () => {
-      fechaSolucion.disabled = solucionPendiente.checked;
-      fechaSolucion.required = !solucionPendiente.checked;
-      if (solucionPendiente.checked) fechaSolucion.value = "";
-    });
+    solucionPendiente.addEventListener("change", aplicarPendiente);
     webApp?.ready();
     webApp?.expand();
+    recuperarBorrador();
     formulario.addEventListener("submit", (evento) => {
       evento.preventDefault();
       if (!validarAntesDeEnviar()) return;
@@ -144,6 +274,7 @@
         mostrarMensaje("El formulario supera el tamaño permitido por Telegram. Reduce la descripción e inténtalo de nuevo.");
         return;
       }
+      guardarBorrador();
       const restablecerBoton = (texto) => {
         boton.disabled = false;
         boton.textContent = "Revisar y enviar";
