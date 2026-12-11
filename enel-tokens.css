@@ -1,0 +1,37 @@
+:root {
+  --enel-color-primary: #D3135A;
+  --enel-color-primary-hover: #C2185B;
+  --enel-color-on-primary: #FFFFFF;
+  --enel-color-text: #0E141A;
+  --enel-color-text-strong: #3A4A62;
+  --enel-color-text-muted: #667790;
+  --enel-color-border: #C2CDDD;
+  --enel-color-input-border: #667790;
+  --enel-color-surface: #FFFFFF;
+  --enel-color-surface-alt: #F7F8FB;
+  --enel-color-error: #D90900;
+  --enel-color-error-bg: #FFE9E8;
+  --enel-color-focus: #1F6CF9;
+  --enel-space-3xs: 2px;
+  --enel-space-2xs: 4px;
+  --enel-space-xs: 8px;
+  --enel-space-sm: 12px;
+  --enel-space-md: 16px;
+  --enel-space-lg: 24px;
+  --enel-space-xl: 32px;
+  --enel-radius-default: 5px;
+  --enel-radius-lg: 10px;
+  --enel-font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --enel-font-size-caption: 12px;
+  --enel-line-height-caption: 18px;
+  --enel-font-size-form: 14px;
+  --enel-line-height-form: 20px;
+  --enel-font-size-body: 16px;
+  --enel-line-height-body: 24px;
+  --enel-font-size-subtitle: 20px;
+  --enel-line-height-subtitle: 28px;
+  --enel-font-size-section-title: 24px;
+  --enel-line-height-section-title: 32px;
+  --enel-font-size-page-title: 30px;
+  --enel-line-height-page-title: 38px;
+}

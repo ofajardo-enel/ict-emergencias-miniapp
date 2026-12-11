@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <title>Registrar incidente ICT LATAM</title>
+    <link rel="stylesheet" href="./enel-tokens.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <main class="pagina">
+      <header class="cabecera">
+        <img class="logo" src="./logo-enel.png" alt="Enel" width="120" height="32">
+        <p class="etiqueta">ICT LATAM · INCITrack</p>
+        <h1>Registrar incidente</h1>
+        <p class="introduccion">Completa los datos del incidente. Los campos con * son obligatorios.</p>
+      </header>
+
+      <div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+      <noscript><p class="mensaje mensaje-error">Activa JavaScript para completar el formulario.</p></noscript>
+
+      <form id="formulario" novalidate>
+        <section class="seccion" aria-labelledby="titulo-incidente">
+          <h2 id="titulo-incidente">Descripción del incidente</h2>
+          <div class="campo">
+            <label for="plataforma">Plataforma/Infraestructura afectada *</label>
+            <input id="plataforma" data-clave="plataforma" type="text" autocomplete="off" required>
+          </div>
+          <div class="campo">
+            <label for="impacto_bsn">Afectación o Impacto al BSN *</label>
+            <textarea id="impacto_bsn" data-clave="impacto_bsn" rows="2" required></textarea>
+          </div>
+          <div class="campo">
+            <label for="impacto">Impacto *</label>
+            <select id="impacto" data-clave="impacto" data-catalogo="impacto" required></select>
+          </div>
+          <div class="campo">
+            <label for="indisponibilidad">Indisponibilidad *</label>
+            <select id="indisponibilidad" data-clave="indisponibilidad" data-catalogo="indisponibilidad" required></select>
+          </div>
+          <div class="campo">
+            <label for="categoria">Categoría *</label>
+            <select id="categoria" data-clave="categoria" data-catalogo="categoria" required></select>
+          </div>
+          <div class="campo">
+            <label for="descripcion">Descripción incidencia y Solución alterna *</label>
+            <textarea id="descripcion" data-clave="descripcion" rows="4" required></textarea>
+          </div>
+          <div class="campo">
+            <label for="requiere_rca">¿Requiere RCA? *</label>
+            <select id="requiere_rca" data-clave="requiere_rca" data-catalogo="requiere_rca" required></select>
+          </div>
+          <div class="campo" id="grupo-descripcion-rca" hidden>
+            <label for="descripcion_rca">Descripción del RCA *</label>
+            <textarea id="descripcion_rca" data-clave="descripcion_rca" rows="3"></textarea>
+          </div>
+          <div class="campo">
+            <label for="solucion">Solución Implementada *</label>
+            <textarea id="solucion" data-clave="solucion" rows="3" required></textarea>
+          </div>
+        </section>
+
+        <section class="seccion" aria-labelledby="titulo-tiempo">
+          <h2 id="titulo-tiempo">Identificación y tiempos</h2>
+          <div class="campo">
+            <label for="nro_incidente">Nro. Incidente *</label>
+            <input id="nro_incidente" data-clave="nro_incidente" type="text" autocomplete="off" placeholder="INC000251570282" required>
+            <p class="ayuda">Usa el número oficial del incidente. No puede estar registrado previamente.</p>
+          </div>
+          <div class="campo">
+            <label for="hora_inicio">Hora Inicio *</label>
+            <input id="hora_inicio" data-clave="hora_inicio" type="datetime-local" required>
+            <p class="ayuda">Se interpreta en la zona horaria configurada para la aplicación.</p>
+          </div>
+          <div class="campo">
+            <label for="hora_solucion">Hora Solución *</label>
+            <input id="hora_solucion" data-clave="hora_solucion" type="datetime-local" required>
+            <label class="opcion-inline" for="hora-solucion-pendiente">
+              <input id="hora-solucion-pendiente" type="checkbox">
+              La solución sigue pendiente
+            </label>
+          </div>
+        </section>
+
+        <section class="seccion" aria-labelledby="titulo-escalamiento">
+          <h2 id="titulo-escalamiento">Escalamiento y coordinación</h2>
+          <div class="campo">
+            <label for="escalamiento_bsn">Escalamiento BSN *</label>
+            <select id="escalamiento_bsn" data-clave="escalamiento_bsn" data-catalogo="escalamiento_bsn" required></select>
+          </div>
+          <div class="campo">
+            <label for="escalamiento_global">Escalamiento Global ICT *</label>
+            <select id="escalamiento_global" data-clave="escalamiento_global" data-catalogo="escalamiento_global" required></select>
+          </div>
+          <div class="campo">
+            <label for="link_warroom">Link de Warroom *</label>
+            <input id="link_warroom" data-clave="link_warroom" type="text" inputmode="url" autocomplete="url" placeholder="https://… o No" required>
+            <p class="ayuda">Si no existe un enlace, escribe «No». Los enlaces deben comenzar con https://.</p>
+          </div>
+        </section>
+
+        <section class="seccion" aria-labelledby="titulo-estado">
+          <h2 id="titulo-estado">Estado y país afectado</h2>
+          <div class="campo">
+            <label for="estado_actual">Estado Actual Incidencia *</label>
+            <select id="estado_actual" data-clave="estado_actual" data-catalogo="estado" required></select>
+          </div>
+          <div class="campo" id="grupo-estado-detalle">
+            <label for="estado_detalle">Detalle del estado *</label>
+            <textarea id="estado_detalle" rows="2" required></textarea>
+          </div>
+          <div class="campo">
+            <label for="pais">País al que afecta la incidencia *</label>
+            <select id="pais" data-clave="pais" data-catalogo="pais" required></select>
+            <p class="ayuda">Selecciona el país afectado por este incidente, no el país del solicitante.</p>
+          </div>
+        </section>
+
+        <button id="enviar" class="boton-principal" type="submit">Revisar y enviar</button>
+        <p class="pie">Al enviar, volverás al chat para revisar el resumen antes de confirmar el registro.</p>
+      </form>
+    </main>
+  </body>
+</html>

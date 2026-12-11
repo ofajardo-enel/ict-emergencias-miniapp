@@ -1,0 +1,200 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--enel-color-text);
+  background: var(--enel-color-surface-alt);
+  font-family: var(--enel-font-family);
+  font-size: var(--enel-font-size-form);
+  line-height: var(--enel-line-height-form);
+}
+
+.pagina {
+  width: min(100% - var(--enel-space-lg), 640px);
+  margin: 0 auto;
+  padding: max(var(--enel-space-lg), var(--tg-safe-area-inset-top, 0px)) 0
+    max(var(--enel-space-lg), var(--tg-safe-area-inset-bottom, 0px));
+}
+
+.cabecera {
+  padding: var(--enel-space-lg) var(--enel-space-md) var(--enel-space-md);
+  background: var(--enel-color-surface);
+  border: 1px solid var(--enel-color-border);
+  border-radius: var(--enel-radius-lg);
+}
+
+.logo {
+  display: block;
+  width: 120px;
+  height: 32px;
+  object-fit: contain;
+  margin-bottom: var(--enel-space-md);
+}
+
+.etiqueta {
+  margin: 0 0 var(--enel-space-xs);
+  color: var(--enel-color-text-strong);
+  font-size: var(--enel-font-size-caption);
+  line-height: var(--enel-line-height-caption);
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: var(--enel-space-xs);
+  font-size: var(--enel-font-size-page-title);
+  font-weight: 700;
+  line-height: var(--enel-line-height-page-title);
+}
+
+.introduccion {
+  margin-bottom: 0;
+  color: var(--enel-color-text-strong);
+  font-size: var(--enel-font-size-body);
+  line-height: var(--enel-line-height-body);
+}
+
+.seccion {
+  margin-top: var(--enel-space-md);
+  padding: var(--enel-space-md);
+  background: var(--enel-color-surface);
+  border: 1px solid var(--enel-color-border);
+  border-radius: var(--enel-radius-lg);
+}
+
+h2 {
+  margin-bottom: var(--enel-space-md);
+  font-size: var(--enel-font-size-section-title);
+  font-weight: 700;
+  line-height: var(--enel-line-height-section-title);
+}
+
+.campo {
+  display: grid;
+  gap: var(--enel-space-xs);
+  margin-top: var(--enel-space-md);
+}
+
+.campo:first-of-type {
+  margin-top: 0;
+}
+
+label {
+  color: var(--enel-color-text);
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--enel-space-sm) var(--enel-space-md);
+  color: var(--enel-color-text);
+  background: var(--enel-color-surface);
+  border: 1px solid var(--enel-color-input-border);
+  border-radius: var(--enel-radius-default);
+  font: inherit;
+}
+
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+input:disabled {
+  color: var(--enel-color-text-strong);
+  background: var(--enel-color-surface-alt);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--enel-color-focus);
+  outline-offset: 2px;
+}
+
+.ayuda,
+.pie {
+  margin: 0;
+  color: var(--enel-color-text-strong);
+  font-size: var(--enel-font-size-caption);
+  line-height: var(--enel-line-height-caption);
+}
+
+.opcion-inline {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--enel-space-xs);
+  font-weight: 400;
+}
+
+.opcion-inline input {
+  width: 20px;
+  min-height: 20px;
+  margin: 0;
+  accent-color: var(--enel-color-primary);
+}
+
+.boton-principal {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--enel-space-md);
+  padding: var(--enel-space-sm) var(--enel-space-md);
+  color: var(--enel-color-on-primary);
+  background: var(--enel-color-primary);
+  border: 0;
+  border-radius: var(--enel-radius-default);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-principal:hover {
+  background: var(--enel-color-primary-hover);
+}
+
+.boton-principal:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.pie {
+  margin: var(--enel-space-sm) var(--enel-space-xs) 0;
+  text-align: center;
+}
+
+.mensaje {
+  margin-top: var(--enel-space-md);
+  padding: var(--enel-space-sm);
+  color: var(--enel-color-text);
+  background: var(--enel-color-error-bg);
+  border-left: 4px solid var(--enel-color-error);
+  border-radius: var(--enel-radius-default);
+}
+
+.mensaje-error {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 375px) {
+  .pagina {
+    width: min(100% - var(--enel-space-md), 640px);
+  }
+
+  .seccion {
+    padding: var(--enel-space-sm);
+  }
+}
