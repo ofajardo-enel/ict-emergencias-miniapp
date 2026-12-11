@@ -73,12 +73,13 @@
     };
   }
 
+  function estadoEsEleccion() {
+    return Array.isArray(catalogo.estado_actual) && catalogo.estado_actual.length > 0;
+  }
+
   function configurarCampos() {
-    for (const select of formulario.querySelectorAll("select[data-catalogo]")) {
-      llenarOpciones(select);
-    }
-    const opcionesEstado = catalogo.estado;
-    if (!Array.isArray(opcionesEstado) || opcionesEstado.length === 0) {
+    // Si Estado es texto libre en SharePoint no llega en el catálogo: se cambia a campo de texto antes de llenar listas.
+    if (!estadoEsEleccion()) {
       const selector = document.querySelector("#estado_actual");
       const entrada = document.createElement("input");
       entrada.id = selector.id;
@@ -89,6 +90,9 @@
       detalleEstado.hidden = true;
       document.querySelector("#estado_detalle").required = false;
     }
+    for (const select of formulario.querySelectorAll("select[data-catalogo]")) {
+      llenarOpciones(select);
+    }
   }
 
   function actualizarCondicionales() {
@@ -96,9 +100,9 @@
     grupoRca.hidden = !requiereRca;
     document.querySelector("#descripcion_rca").required = requiereRca;
     if (!requiereRca) document.querySelector("#descripcion_rca").value = "";
-    const estadoEsEleccion = Array.isArray(catalogo.estado) && catalogo.estado.length > 0;
-    detalleEstado.hidden = !estadoEsEleccion;
-    document.querySelector("#estado_detalle").required = estadoEsEleccion;
+    const estadoConOpciones = estadoEsEleccion();
+    detalleEstado.hidden = !estadoConOpciones;
+    document.querySelector("#estado_detalle").required = estadoConOpciones;
   }
 
   function bytesUtf8(texto) {
